@@ -1,0 +1,24 @@
+[package]
+name = "fantasmagorie"
+version = "0.1.0"
+edition = "2024"
+description = "Émile Cohl's Fantasmagorie (1908), traced into lines and played in the terminal"
+license = "MIT"
+publish = false
+
+[dependencies]
+crossterm = "0.29"
+env_logger = { version = "0.11", default-features = false }
+log = "0.4"
+miniz_oxide = "0.8"
+
+[target.'cfg(unix)'.dependencies]
+signal-hook = "0.3"
+
+[profile.dev]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+strip = true
+panic = "unwind"
