@@ -8,7 +8,7 @@ mod screen;
 #[cfg(test)]
 mod tests;
 
-use std::io::IsTerminal;
+use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use player::{Player, Scene, Title};
@@ -39,13 +39,13 @@ Fantasmagorie, Émile Cohl's cartoon of 1908, in the terminal
 
 usage: fantasmagorie [options]
 
-  --colours true|256|none   instead of what the terminal says it can do
+  --colors true|256|none    instead of what the terminal says it can do
   --speed N                 film frames a second, 4 to 48 (16)
   --from SECONDS            start there, without the opening card
   --still WHAT COLSxROWS    print one picture: a film frame, card or end
   --version, --help
 
-keys: space pause, comma and full stop one drawing back and on, left and
+keys: space pause, comma and period one drawing back and on, left and
 right 5 seconds, r restart, + and - speed, ? where we are, q quit";
 
 fn main() -> ExitCode {
@@ -53,7 +53,8 @@ fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
-            eprintln!("fantasmagorie: {message}");
+            // not eprintln, which panics when the terminal is gone
+            let _ = writeln!(std::io::stderr(), "fantasmagorie: {message}");
             ExitCode::FAILURE
         }
     }
@@ -76,20 +77,22 @@ fn run() -> Result<(), String> {
                 return Ok(());
             }
             "--colours" | "--colors" => {
-                colours = Colours::named(&value()?).ok_or("--colours is true, 256 or none")?;
+                colours = Colours::named(&value()?).ok_or("--colors is true, 256 or none")?;
             }
             "--speed" => {
                 title.speed = value()?.parse().ok().filter(|v| (4.0..=48.0).contains(v)).ok_or("--speed is 4 to 48")?;
             }
             "--from" => {
-                let seconds: f32 = value()?.parse().ok().filter(|v| *v >= 0.0).ok_or("--from is a number of seconds")?;
+                let seconds: f32 =
+                    value()?.parse().ok().filter(|v| *v >= 0.0).ok_or("--from is a number of seconds")?;
                 from = Some(seconds);
             }
             "--still" => {
                 let what = value()?;
                 let size = value()?;
                 let (cols, rows) = size.split_once('x').ok_or("the size is like 100x30")?;
-                let number = |v: &str| v.parse().ok().filter(|v| (1..=1000).contains(v)).ok_or("the size is like 100x30");
+                let number =
+                    |v: &str| v.parse().ok().filter(|v| (1..=1000).contains(v)).ok_or("the size is like 100x30");
                 still = Some((what, number(cols)?, number(rows)?));
             }
             _ => return Err(format!("unknown option {arg}, see --help")),
@@ -102,7 +105,9 @@ fn run() -> Result<(), String> {
         player.scene = match what.as_str() {
             "card" => Scene::Card(3.0),
             "end" => Scene::End(3.0),
-            frame => Scene::Film(frame.parse::<f32>().map_err(|_| "--still is a film frame, card or end")?.clamp(0.0, last)),
+            frame => {
+                Scene::Film(frame.parse::<f32>().map_err(|_| "--still is a film frame, card or end")?.clamp(0.0, last))
+            }
         };
         let mut canvas = canvas::Canvas::new(cols, rows);
         player.draw(&mut canvas);

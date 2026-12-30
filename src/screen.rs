@@ -140,6 +140,8 @@ impl Screen {
             for signal in [SIGHUP, SIGINT, SIGTERM] {
                 signal_hook::flag::register(signal, Arc::clone(&stop))?;
             }
+            let stop = Arc::clone(&stop);
+            std::thread::spawn(move || watch(&stop));
         }
         let screen = Self { stop };
         let before = std::panic::take_hook();
@@ -160,6 +162,35 @@ impl Screen {
 impl Drop for Screen {
     fn drop(&mut self) {
         leave();
+    }
+}
+
+/// Ends the program when its terminal is gone, or when a signal came and the
+/// player does not get round to it: crossterm reads a closed terminal for
+/// ever, at full speed, and nobody would see it.
+#[cfg(unix)]
+fn watch(stop: &AtomicBool) {
+    use std::time::Duration;
+    loop {
+        let mut input = libc::pollfd { fd: 0, events: 0, revents: 0 };
+        // SAFETY: one valid entry, and the count says one
+        let some = unsafe { libc::poll(&mut input, 1, 250) };
+        if some > 0 && input.revents & (libc::POLLHUP | libc::POLLERR) != 0 {
+            log::info!("the terminal is gone");
+            std::process::exit(0);
+        }
+        if stop.load(Ordering::Relaxed) {
+            std::thread::sleep(Duration::from_secs(1));
+            log::info!("ended by a signal while the player was stuck");
+            // beside this thread, for a terminal nobody reads blocks it too
+            std::thread::spawn(leave);
+            std::thread::sleep(Duration::from_millis(300));
+            std::process::exit(0);
+        }
+        if some != 0 {
+            // something else about the terminal; don't run in circles over it
+            std::thread::sleep(Duration::from_millis(250));
+        }
     }
 }
 

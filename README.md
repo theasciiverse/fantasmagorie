@@ -8,34 +8,38 @@ an elephant.
 Every drawing was traced from the film into lines, so the picture is sharp in
 any window, from 80 by 24 characters up.
 
-This is an early version.
+![The clown on the elephant's trunk](screenshots/6-elephant-100x30.png)
 
-![The lady with the hat](screenshots/2-hat-100x30.png)
+## Play it
 
-## Start
+In the [Asciiverse](https://asciiverse.sh) launcher: `av install fantasmagorie`,
+then `av play fantasmagorie`. Or take the archive for your system from the
+[releases](https://github.com/theasciiverse/fantasmagorie/releases): the program
+is one file with the film inside, for Linux, macOS and Windows.
 
-    ./play.sh
+From this repository, with Rust: `./play.sh`, or `cargo run --release`.
 
-It needs Rust to build; the program itself is one file with the film inside.
+The lines are Braille characters, so the terminal's font needs those.
 
 | Key | |
 | --- | --- |
-| space | pause |
+| space | pause and go on |
 | , and . | one drawing back or on |
 | left, right | five seconds |
 | r | restart |
 | + and - | speed |
 | ? | where we are |
-| q | quit |
+| q, Esc | quit |
 
-Full colour is used when the terminal reports it, otherwise 256 colours, and
+24-bit color is used when the terminal reports it, otherwise 256 colors, and
 with `NO_COLOR` the terminal's own two. `--help` lists the options. `RUST_LOG=debug`
-writes a log to standard error. There is no sound.
+writes a log to standard error; nothing is saved. The film is silent, and so is
+this.
 
 ## Speed
 
 16 film frames a second, close to the usual speed of 1908; the whole film then
-lasts 1:46. The holds are the film's own: in the theatre and up to the man on
+lasts a minute and three quarters. The holds are the film's own: in the theatre and up to the man on
 the chair nearly every film frame is a new drawing, after that most drawings
 stay for two frames, some for three or more.
 
@@ -53,8 +57,17 @@ Both are for any film of lines; what is particular to this one is in
 
 Where the copy is from and why the film is free: [SOURCE.md](SOURCE.md).
 
+## The film is free, and so are the lines
+
+Fantasmagorie is in the public domain. The lines traced from it
+(`film/fantasmagorie.lines`) and the pictures in `screenshots/` are free too:
+Asciiverse claims no rights in them, use them for anything you like. The
+program that plays them is under the [MIT license](LICENSE).
+
 ## Credits
 
 - Film: Émile Cohl, 1908
 - Terminal version: Asciiverse
-- License of the program: MIT
+- License of the program: MIT; the crates it is built with are listed in the
+  archives (`LICENSES-DEPENDENCIES.txt`)
+- Written with Claude, an AI assistant, as the commits say

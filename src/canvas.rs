@@ -81,7 +81,11 @@ impl Canvas {
         let mut any = false;
         for to in points {
             any = true;
-            if radius < 0.85 { self.thin(from, to, light) } else { self.thick(from, to, radius, light) }
+            if radius < 0.85 {
+                self.thin(from, to, light)
+            } else {
+                self.thick(from, to, radius, light)
+            }
             from = to;
         }
         if !any {

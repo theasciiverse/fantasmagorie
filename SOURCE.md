@@ -43,6 +43,12 @@ picture of 1908 was read, and from it only where Cohl's lines run.
 Not proven: who made the transfer. The introduction suggests an American home
 video edition from about the centenary, 2008.
 
+## The traced lines
+
+`film/fantasmagorie.lines` holds the lines of Cohl's drawings and, for the hand,
+its outlines in five tones. Asciiverse claims no rights in them: they are as
+free as the film. No part of the video itself is in this repository.
+
 ## Copies not used
 
 - `La Fantasmagorie (1908).webm` and `Fantasmagorie (1908).webm` on Commons and

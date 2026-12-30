@@ -84,11 +84,7 @@ pub fn word(canvas: &mut Canvas, text: &str, area: (f32, f32, f32, f32), share: 
     const GAP: f32 = 1.3;
     let width: f32 = text.chars().map(|c| strokes(c).1 + GAP).sum::<f32>() - GAP;
     let scale = ((area.2 - area.0) / width).min((area.3 - area.1) / 6.0);
-    let place = Place {
-        scale,
-        x: (area.0 + area.2 - width * scale) / 2.0,
-        y: (area.1 + area.3 - 6.0 * scale) / 2.0,
-    };
+    let place = Place { scale, x: (area.0 + area.2 - width * scale) / 2.0, y: (area.1 + area.3 - 6.0 * scale) / 2.0 };
     let mut lines = Vec::new();
     let mut left = 0.0;
     for letter in text.chars() {

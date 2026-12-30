@@ -128,10 +128,11 @@ dependencies = [
 
 [[package]]
 name = "fantasmagorie"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "crossterm",
  "env_logger",
+ "libc",
  "log",
  "miniz_oxide",
  "signal-hook",

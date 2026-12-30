@@ -293,7 +293,8 @@ impl<'a> Player<'a> {
             }
             let now = Instant::now();
             // after a stopped process or a sleeping computer, go on where it was
-            let passed = (now - before).as_secs_f32().min(if self.paused { f32::MAX } else { 0.5 + self.rest().min(10.0) });
+            let passed =
+                (now - before).as_secs_f32().min(if self.paused { f32::MAX } else { 0.5 + self.rest().min(10.0) });
             before = now;
             if !self.go_on(passed) {
                 break;
