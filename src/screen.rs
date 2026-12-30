@@ -170,15 +170,18 @@ impl Drop for Screen {
 /// ever, at full speed, and nobody would see it.
 #[cfg(unix)]
 fn watch(stop: &AtomicBool) {
-    use std::io::IsTerminal;
     use std::time::Duration;
+    let mut nothing = 0;
     loop {
-        let mut input = libc::pollfd { fd: 0, events: 0, revents: 0 };
-        // SAFETY: one valid entry, and the count says one
-        let some = unsafe { libc::poll(&mut input, 1, 250) };
-        let closed = some > 0 && input.revents & (libc::POLLHUP | libc::POLLERR) != 0;
-        // macOS doesn't say so in poll, but a closed terminal is none any more
-        if closed || !io::stdin().is_terminal() {
+        let mut input = libc::pollfd { fd: 0, events: libc::POLLIN, revents: 0 };
+        let mut waiting: libc::c_int = 0;
+        // SAFETY: one valid entry, and the count says one; FIONREAD fills an int
+        let (some, asked) = unsafe { (libc::poll(&mut input, 1, 250), libc::ioctl(0, libc::FIONREAD, &mut waiting)) };
+        // macOS only says that there is something to read, and then there is
+        // nothing; once may be a key the player was quicker to read
+        let empty = some > 0 && input.revents & libc::POLLIN != 0 && (asked != 0 || waiting == 0);
+        nothing = if empty { nothing + 1 } else { 0 };
+        if some > 0 && input.revents & (libc::POLLHUP | libc::POLLERR) != 0 || nothing > 3 {
             log::info!("the terminal is gone");
             std::process::exit(0);
         }
@@ -191,7 +194,7 @@ fn watch(stop: &AtomicBool) {
             std::process::exit(0);
         }
         if some != 0 {
-            // something else about the terminal; don't run in circles over it
+            // a key, which is the player's to read
             std::thread::sleep(Duration::from_millis(250));
         }
     }
