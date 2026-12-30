@@ -171,17 +171,12 @@ impl Drop for Screen {
 #[cfg(unix)]
 fn watch(stop: &AtomicBool) {
     use std::time::Duration;
-    let mut nothing = 0;
     loop {
+        // macOS tells of a closed terminal only when asked for input
         let mut input = libc::pollfd { fd: 0, events: libc::POLLIN, revents: 0 };
-        let mut waiting: libc::c_int = 0;
-        // SAFETY: one valid entry, and the count says one; FIONREAD fills an int
-        let (some, asked) = unsafe { (libc::poll(&mut input, 1, 250), libc::ioctl(0, libc::FIONREAD, &mut waiting)) };
-        // macOS only says that there is something to read, and then there is
-        // nothing; once may be a key the player was quicker to read
-        let empty = some > 0 && input.revents & libc::POLLIN != 0 && (asked != 0 || waiting == 0);
-        nothing = if empty { nothing + 1 } else { 0 };
-        if some > 0 && input.revents & (libc::POLLHUP | libc::POLLERR) != 0 || nothing > 3 {
+        // SAFETY: one valid entry, and the count says one
+        let some = unsafe { libc::poll(&mut input, 1, 250) };
+        if some > 0 && input.revents & (libc::POLLHUP | libc::POLLERR) != 0 {
             log::info!("the terminal is gone");
             std::process::exit(0);
         }
