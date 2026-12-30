@@ -54,6 +54,7 @@ jobs:
           python asciiverse/smoke-local.py asciiverse/fantasmagorie.toml dist smoke.py
 
       - name: Play it
+        timeout-minutes: 5
         shell: bash
         env:
           PYTHONUTF8: "1"

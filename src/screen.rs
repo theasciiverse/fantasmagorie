@@ -170,12 +170,15 @@ impl Drop for Screen {
 /// ever, at full speed, and nobody would see it.
 #[cfg(unix)]
 fn watch(stop: &AtomicBool) {
+    use std::io::IsTerminal;
     use std::time::Duration;
     loop {
         let mut input = libc::pollfd { fd: 0, events: 0, revents: 0 };
         // SAFETY: one valid entry, and the count says one
         let some = unsafe { libc::poll(&mut input, 1, 250) };
-        if some > 0 && input.revents & (libc::POLLHUP | libc::POLLERR) != 0 {
+        let closed = some > 0 && input.revents & (libc::POLLHUP | libc::POLLERR) != 0;
+        // macOS doesn't say so in poll, but a closed terminal is none any more
+        if closed || !io::stdin().is_terminal() {
             log::info!("the terminal is gone");
             std::process::exit(0);
         }

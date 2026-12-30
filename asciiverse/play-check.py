@@ -238,12 +238,12 @@ else:
     import struct
     import termios
 
-    def start(ignore=False, cols=100, rows=30):
+    def start(deaf=False, cols=100, rows=30):
         """The program with a terminal of its own, as a window gives it one."""
         pid, fd = pty.fork()
         if pid == 0:
-            if ignore:
-                signal.signal(signal.SIGHUP, signal.SIG_IGN)
+            if deaf:
+                signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGHUP})
             fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
             os.dup2(os.open(os.devnull, os.O_WRONLY), 2)
             os.execve(program, [program, "--from", "20"], base)
@@ -265,13 +265,13 @@ else:
                 return
             time.sleep(0.02)
         os.kill(pid, signal.SIGKILL)
-        os.waitpid(pid, 0)
         sys.exit(f"FAILED   {what}: it stayed behind")
 
-    for what, keys, ignore in (("closed while it plays", b"", False), ("closed in a pause", b" ", False),
-                               ("closed without a signal", b"", True)):
+    for what, keys, deaf in (("closed while it plays", b"", False), ("closed in a pause", b" ", False),
+                               ("closed without a signal", b"", True),
+                             ("closed in a pause without a signal", b" ", True)):
         for moment in (1.0, 1.23, 1.51):
-            pid, fd = start(ignore)
+            pid, fd = start(deaf)
             assert look(fd, moment) > 1000, "it drew nothing"
             os.write(fd, keys)
             look(fd, 0.3)
@@ -280,7 +280,11 @@ else:
     pid, fd = start(cols=300, rows=90)
     time.sleep(4)  # nobody reads, so it is stuck in writing
     os.kill(pid, signal.SIGTERM)
+    if sys.platform == "darwin":  # macOS itself holds a process until its output is read
+        time.sleep(2)
+        os.close(fd)
     ended(pid, "a signal while the terminal does not listen")
-    os.close(fd)
+    if sys.platform != "darwin":
+        os.close(fd)
 is_gone("after all of it")
 print("all right")
